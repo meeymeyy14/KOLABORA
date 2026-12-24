@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Waktu pembuatan: 23 Des 2026 pada 13.49
+-- Waktu pembuatan: 24 Des 2026 pada 05.22
 -- Versi server: 10.11.19-MariaDB
 -- Versi PHP: 8.3.37
 
@@ -69,6 +69,53 @@ INSERT INTO `kategori` (`id_kategori`, `nama_kategori`, `deskripsi`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Struktur dari tabel `pembayaran`
+--
+
+CREATE TABLE `pembayaran` (
+  `id_pembayaran` int(11) NOT NULL,
+  `id_penyewaan` int(11) NOT NULL,
+  `metode_pembayaran` varchar(50) NOT NULL,
+  `jumlah_bayar` decimal(12,2) NOT NULL,
+  `tanggal_bayar` datetime DEFAULT NULL,
+  `status_pembayaran` enum('belum_bayar','menunggu_verifikasi','berhasil','gagal') NOT NULL DEFAULT 'belum_bayar'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktur dari tabel `pengembalian`
+--
+
+CREATE TABLE `pengembalian` (
+  `id_pengembalian` int(11) NOT NULL,
+  `id_penyewaan` int(11) NOT NULL,
+  `tanggal_pengembalian` datetime NOT NULL,
+  `kondisi_barang` varchar(100) NOT NULL,
+  `catatan` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktur dari tabel `penyewaan`
+--
+
+CREATE TABLE `penyewaan` (
+  `id_penyewaan` int(11) NOT NULL,
+  `id_barang` int(11) NOT NULL,
+  `id_penyewa` int(11) NOT NULL,
+  `tanggal_mulai` date NOT NULL,
+  `tanggal_selesai` date NOT NULL,
+  `total_harga` decimal(12,2) NOT NULL,
+  `status_penyewaan` enum('menunggu','disetujui','ditolak','berlangsung','selesai','dibatalkan') NOT NULL DEFAULT 'menunggu',
+  `catatan` text DEFAULT NULL,
+  `tanggal_pengajuan` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Struktur dari tabel `users`
 --
 
@@ -101,6 +148,28 @@ ALTER TABLE `kategori`
   ADD PRIMARY KEY (`id_kategori`);
 
 --
+-- Indeks untuk tabel `pembayaran`
+--
+ALTER TABLE `pembayaran`
+  ADD PRIMARY KEY (`id_pembayaran`),
+  ADD UNIQUE KEY `fk_pembayaran_penyewaan` (`id_penyewaan`) USING BTREE;
+
+--
+-- Indeks untuk tabel `pengembalian`
+--
+ALTER TABLE `pengembalian`
+  ADD PRIMARY KEY (`id_pengembalian`),
+  ADD UNIQUE KEY `id_penyewaan` (`id_penyewaan`) USING BTREE;
+
+--
+-- Indeks untuk tabel `penyewaan`
+--
+ALTER TABLE `penyewaan`
+  ADD PRIMARY KEY (`id_penyewaan`),
+  ADD KEY `fk_penyewaan_barang` (`id_barang`),
+  ADD KEY `fk_penyewaan_penyewa` (`id_penyewa`);
+
+--
 -- Indeks untuk tabel `users`
 --
 ALTER TABLE `users`
@@ -124,6 +193,24 @@ ALTER TABLE `kategori`
   MODIFY `id_kategori` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
+-- AUTO_INCREMENT untuk tabel `pembayaran`
+--
+ALTER TABLE `pembayaran`
+  MODIFY `id_pembayaran` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT untuk tabel `pengembalian`
+--
+ALTER TABLE `pengembalian`
+  MODIFY `id_pengembalian` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT untuk tabel `penyewaan`
+--
+ALTER TABLE `penyewaan`
+  MODIFY `id_penyewaan` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT untuk tabel `users`
 --
 ALTER TABLE `users`
@@ -139,6 +226,25 @@ ALTER TABLE `users`
 ALTER TABLE `barang`
   ADD CONSTRAINT `fk_barang_kategori` FOREIGN KEY (`id_kategori`) REFERENCES `kategori` (`id_kategori`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_barang_users` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON UPDATE CASCADE;
+
+--
+-- Ketidakleluasaan untuk tabel `pembayaran`
+--
+ALTER TABLE `pembayaran`
+  ADD CONSTRAINT `fk_pembayaran_penyewaan` FOREIGN KEY (`id_penyewaan`) REFERENCES `penyewaan` (`id_penyewaan`) ON UPDATE CASCADE;
+
+--
+-- Ketidakleluasaan untuk tabel `pengembalian`
+--
+ALTER TABLE `pengembalian`
+  ADD CONSTRAINT `fk_pengembalian_penyewaan` FOREIGN KEY (`id_penyewaan`) REFERENCES `penyewaan` (`id_penyewaan`) ON UPDATE CASCADE;
+
+--
+-- Ketidakleluasaan untuk tabel `penyewaan`
+--
+ALTER TABLE `penyewaan`
+  ADD CONSTRAINT `fk_penyewaan_barang` FOREIGN KEY (`id_barang`) REFERENCES `barang` (`id_barang`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_penyewaan_penyewa` FOREIGN KEY (`id_penyewa`) REFERENCES `users` (`id_user`) ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
