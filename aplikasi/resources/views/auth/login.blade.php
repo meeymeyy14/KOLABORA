@@ -18,10 +18,12 @@
 
         <div class="image-content">
             <span class="tagline">RENT • CREATE • GROW</span>
-            <h1>Mulai Produktivitasmu Bersama KOLABORA.</h1>
+
+            <h1>Wujudkan Peluang Besar Bersama KOLABORA.</h1>
+
             <p>
-                Temukan berbagai peralatan produktif
-                untuk mendukung usaha dan pekerjaanmu.
+                Temukan berbagai peralatan produktif untuk mendukung
+                usaha dan pekerjaanmu.
             </p>
         </div>
 
@@ -34,31 +36,58 @@
         <div class="form-content">
 
             <span class="welcome">SELAMAT DATANG KEMBALI</span>
+
             <h1>Masuk ke Akun</h1>
 
             <p class="subtitle">
                 Silakan masukkan email dan password akun Anda.
             </p>
 
-            <form>
+            @if(session('success'))
+                <div class="alert-success">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="alert-error">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
+            <form action="{{ route('login.process') }}" method="POST">
+                @csrf
+
                 <div class="form-group">
                     <label>Email</label>
-                    <input type="email"
-                        placeholder="nama@email.com" required>
+
+                    <input
+                        type="email"
+                        name="email"
+                        value="{{ old('email') }}"
+                        placeholder="nama@email.com"
+                        required
+                    >
                 </div>
 
                 <div class="form-group">
                     <label>Password</label>
 
                     <div class="password-wrapper">
-                        <input type="password"
+                        <input
+                            type="password"
+                            name="password"
                             id="login_password"
                             placeholder="Masukkan password"
-                            required>
+                            required
+                        >
 
-                        <button type="button"
+                        <button
+                            type="button"
                             class="toggle-password"
-                            onclick="togglePassword('login_password', this)">
+                            onclick="togglePassword('login_password', this)"
+                            aria-label="Tampilkan password"
+                        >
                             <svg viewBox="0 0 24 24">
                                 <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
                                 <circle cx="12" cy="12" r="3"/>
