@@ -28,6 +28,7 @@ Membuat fitur pembayaran dan pengembalian.
 Membuat riwayat serta status transaksi.
 Membuat fitur perhitungan dan pembayaran denda keterlambatan maupun kerusakan.
 Menyusun aturan transaksi dan flowchart.
+
 TUGAS BERSAMA
 Mengintegrasikan seluruh modul website.
 Menguji fitur dan memperbaiki bug.
