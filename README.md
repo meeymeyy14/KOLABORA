@@ -1,7 +1,7 @@
 # KOLABORA
 Website penyewaan peralatan produktif masyarakat menggunakan Laravel dan MySQL.
 
-PEMBAGIAN TUGAS KELOMPOK KOLABORA
+PEMBAGIAN TUGAS KELOMPOK TUWAGAPAT
 1. Meysa — Database, Login & Registrasi
 Membuat database MySQL db_kolabora,
 Membuat dan mengelola enam tabel database,
