@@ -10,7 +10,7 @@ class DashboardController extends Controller
     // Arahkan pengguna ke dashboard sesuai role
     public function arahkan()
     {
-        if (in_array(Auth::user()->role, ['admin', 'penyedia'])) {
+        if (in_array(Auth::user()->role, ['pengelola', 'admin', 'penyedia'])) {
             return redirect()->route('pengelola.dashboard');
         }
 
@@ -45,22 +45,16 @@ class DashboardController extends Controller
         return view('penyewa.dashboard', compact('user', 'statistik', 'riwayat'));
     }
 
-    // Dashboard pengelola (admin dan penyedia)
+    // Dashboard pengelola (gabungan admin dan penyedia)
     public function pengelola()
     {
         $user = Auth::user();
 
-        abort_unless(in_array($user->role, ['admin', 'penyedia']), 403);
+        abort_unless(in_array($user->role, ['pengelola', 'admin', 'penyedia']), 403);
 
-        // Penyedia hanya melihat barang miliknya, admin melihat semua
         $barang = DB::table('barang');
         $penyewaan = DB::table('penyewaan')
             ->join('barang', 'penyewaan.id_barang', '=', 'barang.id_barang');
-
-        if ($user->role === 'penyedia') {
-            $barang->where('id_user', $user->id_user);
-            $penyewaan->where('barang.id_user', $user->id_user);
-        }
 
         $statistik = [
             'barang'          => $barang->clone()->count(),
@@ -68,7 +62,7 @@ class DashboardController extends Controller
             'menunggu'        => $penyewaan->clone()->where('penyewaan.status_penyewaan', 'menunggu')->count(),
             'berlangsung'     => $penyewaan->clone()->whereIn('penyewaan.status_penyewaan', ['disetujui', 'berlangsung'])->count(),
             'selesai'         => $penyewaan->clone()->where('penyewaan.status_penyewaan', 'selesai')->count(),
-            'pengguna'        => $user->role === 'admin' ? DB::table('users')->count() : null,
+            'pengguna'        => DB::table('users')->count(),
         ];
 
         $pengajuan = $penyewaan->clone()

@@ -10,11 +10,7 @@
 </h1>
 
 <p class="page-subtitle">
-    @if($user->role === 'admin')
-        Ringkasan seluruh aktivitas di KOLABORA.
-    @else
-        Ringkasan barang dan pengajuan sewa untuk peralatan milikmu.
-    @endif
+    Ringkasan seluruh barang, pengajuan sewa, dan aktivitas di KOLABORA.
 </p>
 
 <section class="grid grid-4">

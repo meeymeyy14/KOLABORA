@@ -56,8 +56,8 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            // Role di database: admin, penyedia, penyewa
-            if (in_array(Auth::user()->role, ['admin', 'penyedia'])) {
+            // Role di database: pengelola, penyewa
+            if (in_array(Auth::user()->role, ['pengelola', 'admin', 'penyedia'])) {
                 return redirect('/pengelola/dashboard');
             }
 
