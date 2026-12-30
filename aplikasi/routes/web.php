@@ -2,11 +2,13 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BerandaController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProfilController;
 
-// Halaman utama diarahkan ke login
-Route::get('/', function () {
-    return redirect()->route('login');
-});
+// Halaman beranda (publik)
+Route::get('/', [BerandaController::class, 'index'])
+    ->name('beranda');
 
 // Halaman login
 Route::get('/login', [AuthController::class, 'showLogin'])
@@ -28,12 +30,28 @@ Route::post('/register', [AuthController::class, 'register'])
 Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
-// Dashboard Pengelola
-Route::get('/pengelola/dashboard', function () {
-    return view('pengelola.dashboard');
-})->middleware('auth');
+// Halaman yang membutuhkan login
+Route::middleware('auth')->group(function () {
 
-// Dashboard Penyewa
-Route::get('/penyewa/dashboard', function () {
-    return view('penyewa.dashboard');
-})->middleware('auth');
+    // Arahkan ke dashboard sesuai role
+    Route::get('/dashboard', [DashboardController::class, 'arahkan'])
+        ->name('dashboard');
+
+    // Dashboard Pengelola (admin dan penyedia)
+    Route::get('/pengelola/dashboard', [DashboardController::class, 'pengelola'])
+        ->name('pengelola.dashboard');
+
+    // Dashboard Penyewa
+    Route::get('/penyewa/dashboard', [DashboardController::class, 'penyewa'])
+        ->name('penyewa.dashboard');
+
+    // Profil pengguna
+    Route::get('/profil', [ProfilController::class, 'show'])
+        ->name('profil');
+
+    Route::put('/profil', [ProfilController::class, 'update'])
+        ->name('profil.update');
+
+    Route::put('/profil/password', [ProfilController::class, 'updatePassword'])
+        ->name('profil.password');
+});
